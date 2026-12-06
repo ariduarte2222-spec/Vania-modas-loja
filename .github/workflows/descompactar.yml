@@ -1,0 +1,23 @@
+
+name: Descompactar projeto
+on:
+  push:
+    paths:
+      - 'projeto.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  descompactar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar e salvar
+        run: |
+          unzip -o projeto.zip
+          rm projeto.zip
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Projeto Vânia Modas"
+          git push
