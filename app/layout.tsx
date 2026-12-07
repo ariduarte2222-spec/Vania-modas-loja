@@ -2,7 +2,8 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import BagProvider from "@/components/BagProvider";
 import Header from "@/components/Header";
-import { getSettings } from "@/lib/data";
+import { getCategories, getSettings } from "@/lib/data";
+import FiltersProvider from "@/components/FiltersProvider";
 
 export const revalidate = 30;
 const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F8F6F2" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const s = await getSettings();
+  const [s, categories] = await Promise.all([getSettings(), getCategories()]);
   return (
     <html lang="pt-BR">
       <head>
@@ -24,10 +25,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" />
       </head>
       <body>
-        <BagProvider whatsapp={s.whatsapp}>
-          <Header />
-          {children}
-        </BagProvider>
+        <FiltersProvider categories={categories}>
+          <BagProvider whatsapp={s.whatsapp}>
+            <Header />
+            {children}
+          </BagProvider>
+        </FiltersProvider>
       </body>
     </html>
   );

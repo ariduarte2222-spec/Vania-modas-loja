@@ -31,6 +31,12 @@ export async function getStore() {
   return { configured: true, categories: (c.data || []) as Category[], products: (p.data || []).map(normalize) };
 }
 
+export async function getCategories(): Promise<Category[]> {
+  if (!isConfigured()) return [];
+  const { data } = await supabasePublic().from("categories").select("*").eq("active", true).order("position");
+  return (data || []) as Category[];
+}
+
 export async function getProduct(slug: string) {
   if (!isConfigured()) return null;
   const { data } = await supabasePublic().from("products").select(SELECT).eq("slug", slug).eq("active", true).maybeSingle();

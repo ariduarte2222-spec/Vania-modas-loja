@@ -13,7 +13,7 @@ export default async function Home() {
   return (
     <main>
       <div className={"hero" + (settings.hero_image_url ? " img" : "")} style={settings.hero_image_url ? { backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.15)), url(${settings.hero_image_url})` } : undefined}><h1>Vista-se para impressionar.</h1><p>Vestidos, conjuntos e looks para cada ocasião. Escolha suas peças e finalize pelo WhatsApp.</p><Link className="btn" href="/#colecao">Explorar coleção</Link></div>
-      <Storefront products={store.products} categories={store.categories} promoTitle={settings.promo_title} promoText={settings.promo_text} instagram={settings.instagram} />
+      <Storefront products={store.products} promoTitle={settings.promo_title} promoText={settings.promo_text} instagram={settings.instagram} />
       <Footer s={settings} />
     </main>
   );

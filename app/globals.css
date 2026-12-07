@@ -74,3 +74,11 @@ input,select,textarea{font-size:16px}
 .hero.img .btn{background:#fff;color:#171717;border-color:#fff}.hero.img .btn:hover{background:var(--rose);border-color:var(--rose);color:#fff}
 .oth{width:56px;height:74px;object-fit:cover;background:var(--bege)}
 .preview{width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;background:var(--bege);display:block;margin:8px 0}
+
+/* ---- Menu (⋯) ---- */
+#menu .sheet{top:0;left:0;bottom:0;width:min(380px,100%);animation:sl .3s}
+.mh{font:500 12px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:var(--card);padding:8px 14px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+header .logo{text-align:center}
+@media(min-width:760px){header .logo{text-align:left;flex:0 0 auto;margin-right:20px}header nav{flex:1}}

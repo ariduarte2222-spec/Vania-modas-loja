@@ -51,7 +51,7 @@ export default function BagProvider({ whatsapp, children }: { whatsapp: string; 
     <C.Provider value={{ items, count, total, add, openBag, toast }}>
       {children}
       {open && (
-        <div className="ov on" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+        <div className="ov on" id="bag" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="sheet" role="dialog" aria-label="Sacola">
             <button className="x" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
             <h2>Sacola</h2>
