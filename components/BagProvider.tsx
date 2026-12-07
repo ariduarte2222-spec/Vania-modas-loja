@@ -42,7 +42,7 @@ export default function BagProvider({ whatsapp, children }: { whatsapp: string; 
     const { data, error } = await createClient().rpc("create_order", { p_customer: cust, p_items: items.map((i) => ({ variant_id: i.variantId, quantity: i.qty })) });
     setBusy(false);
     if (error || !data) { setErr(error?.message || "Não foi possível registrar o pedido. Tente novamente."); return; }
-    const text = buildMessage(data as any, cust);
+    const text = buildMessage(data as any, cust, window.location.origin);
     setItems([]); setOpen(false);
     window.location.href = waLink(whatsapp, text);
   }

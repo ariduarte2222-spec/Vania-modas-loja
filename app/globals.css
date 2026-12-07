@@ -67,3 +67,10 @@ a.ph{display:grid;background:var(--bege);position:relative}.ph img{position:abso
 .ostat{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ostat a{padding:7px 12px;border:1px solid var(--line);text-decoration:none;font-size:13px}.ostat a.on{background:var(--ink);color:var(--bg)}
 @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}.grid2.c2{grid-template-columns:1fr 1fr}.vr{grid-template-columns:1fr 1fr 90px 90px auto}.vr .full{grid-column:auto}}
 input,select,textarea{font-size:16px}
+
+/* ---- Foto do topo (banner) ---- */
+.hero.img{background-size:cover;background-position:center;color:#fff}
+.hero.img h1,.hero.img p{color:#fff}.hero.img:after{display:none}
+.hero.img .btn{background:#fff;color:#171717;border-color:#fff}.hero.img .btn:hover{background:var(--rose);border-color:var(--rose);color:#fff}
+.oth{width:56px;height:74px;object-fit:cover;background:var(--bege)}
+.preview{width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;background:var(--bege);display:block;margin:8px 0}

@@ -263,3 +263,66 @@ on conflict (slug) do nothing;
 insert into public.store_settings (id, store_name, whatsapp, instagram, promo_title, promo_text) values
   (1, 'Vânia Modas', '5577999911439', 'vaniamodasss', 'Peças selecionadas com condições especiais', 'Fale com a gente pelo WhatsApp e confira as ofertas da semana.')
 on conflict (id) do nothing;
+
+-- ATUALIZAÇÃO 2 · foto da peça no pedido + foto do topo do site
+-- Cole tudo no SQL Editor do Supabase e toque em Run (pode rodar mais de uma vez).
+
+alter table public.order_items add column if not exists image_url text;
+alter table public.order_items add column if not exists product_slug text;
+alter table public.store_settings add column if not exists hero_image_url text not null default '';
+alter table public.store_settings add column if not exists hero_image_path text not null default '';
+
+create or replace function public.create_order(p_customer jsonb, p_items jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_order public.orders;
+  v_item jsonb;
+  v_var record;
+  v_qty int;
+  v_total numeric(10,2) := 0;
+  v_lines jsonb := '[]'::jsonb;
+  v_name text := btrim(coalesce(p_customer->>'name',''));
+  v_phone text := btrim(coalesce(p_customer->>'phone',''));
+  v_city text := btrim(coalesce(p_customer->>'city',''));
+  v_delivery text := btrim(coalesce(p_customer->>'delivery',''));
+  v_notes text := nullif(btrim(coalesce(p_customer->>'notes','')), '');
+begin
+  if length(v_name) < 2 or length(v_name) > 120 then raise exception 'Informe seu nome.'; end if;
+  if length(v_phone) < 8 or length(v_phone) > 30 then raise exception 'Informe um telefone válido.'; end if;
+  if length(v_city) < 2 or length(v_city) > 120 then raise exception 'Informe sua cidade.'; end if;
+  if v_delivery not in ('Retirada na loja','Entrega') then raise exception 'Escolha a forma de entrega.'; end if;
+  if v_notes is not null and length(v_notes) > 500 then raise exception 'Observações muito longas.'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 50 then
+    raise exception 'Sua sacola está vazia.';
+  end if;
+
+  insert into public.orders (customer_name, phone, city, delivery, notes, total)
+  values (v_name, v_phone, v_city, v_delivery, v_notes, 0) returning * into v_order;
+
+  for v_item in select * from jsonb_array_elements(p_items) loop
+    v_qty := (v_item->>'quantity')::int;
+    if v_qty is null or v_qty < 1 or v_qty > 20 then raise exception 'Quantidade inválida.'; end if;
+    select v.id as vid, v.size as vsize, v.color as vcolor, v.stock as vstock,
+           p.id as pid, p.name as pname, p.slug as pslug, p.active as pactive,
+           coalesce(p.promo_price, p.price) as pprice,
+           (select pi.url from public.product_images pi where pi.product_id = p.id
+             order by pi.is_main desc, pi.position asc limit 1) as pimg
+      into v_var
+      from public.product_variants v join public.products p on p.id = v.product_id
+      where v.id = (v_item->>'variant_id')::uuid;
+    if not found or not v_var.pactive then raise exception 'Um dos produtos não está mais disponível.'; end if;
+    if v_var.vstock < v_qty then
+      raise exception 'Estoque insuficiente: % (% / %).', v_var.pname, v_var.vsize, v_var.vcolor;
+    end if;
+    insert into public.order_items (order_id, product_id, variant_id, product_name, size, color, quantity, unit_price, image_url, product_slug)
+    values (v_order.id, v_var.pid, v_var.vid, v_var.pname, v_var.vsize, v_var.vcolor, v_qty, v_var.pprice, v_var.pimg, v_var.pslug);
+    v_total := v_total + v_var.pprice * v_qty;
+    v_lines := v_lines || jsonb_build_object('name', v_var.pname, 'size', v_var.vsize, 'color', v_var.vcolor,
+                                             'quantity', v_qty, 'unit_price', v_var.pprice,
+                                             'slug', v_var.pslug, 'image_url', v_var.pimg);
+  end loop;
+
+  update public.orders set total = v_total where id = v_order.id;
+  return jsonb_build_object('id', v_order.id, 'number', v_order.number, 'total', v_total, 'items', v_lines);
+end $$;
+grant execute on function public.create_order(jsonb, jsonb) to anon, authenticated;

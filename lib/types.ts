@@ -7,10 +7,11 @@ export type Product = {
 export type Category = { id: string; name: string; slug: string; position: number; active: boolean };
 export type Settings = {
   store_name: string; whatsapp: string; instagram: string; address: string; hours: string;
-  delivery_info: string; promo_title: string; promo_text: string;
+  delivery_info: string; promo_title: string; promo_text: string; hero_image_url: string; hero_image_path: string;
 };
 export const DEFAULT_SETTINGS: Settings = {
   store_name: "Vânia Modas", whatsapp: "", instagram: "", address: "", hours: "", delivery_info: "",
   promo_title: "Peças selecionadas com condições especiais",
-  promo_text: "Fale com a gente pelo WhatsApp e confira as ofertas da semana."
+  promo_text: "Fale com a gente pelo WhatsApp e confira as ofertas da semana.",
+  hero_image_url: "", hero_image_path: ""
 };
